@@ -97,7 +97,7 @@ class ForkSeekBurstTest {
                             !com.lagradost.cloudstream3.utils.ComposeTextFocus.isTyping
                     }
                     InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-                    fun press(key: Int, repeat: Int = 0) {
+                    fun sendKeys(key: Int, vararg downRepeats: Int, navigated: Boolean = false) {
                         // Fullscreen relayout can transfer focus between main-loop turns.
                         // Wait and dispatch atomically; do not bypass the player's focus guard.
                         fixture.await("Playback window did not regain focus for key $key") {
@@ -105,28 +105,34 @@ class ForkSeekBurstTest {
                                 return@await false
                             }
                             val now = SystemClock.uptimeMillis()
-                            for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+                            downRepeats.forEach { repeat ->
                                 assertTrue(CommonActivity.keyEventListener?.invoke(
-                                    KeyEvent(now, now, action, key, repeat) to false
+                                    KeyEvent(now, now, KeyEvent.ACTION_DOWN, key, repeat) to navigated
                                 ) == true)
                             }
+                            assertTrue(CommonActivity.keyEventListener?.invoke(
+                                KeyEvent(now, now, KeyEvent.ACTION_UP, key, 0) to navigated
+                            ) == true)
                             true
                         }
                     }
+                    fun press(key: Int) = sendKeys(key, 0)
                     var position = 0L
                     main { position = fixture.nativePlayer.currentPosition }
                     repeat(3) { press(earlier) }
                     main { assertEquals(300L, fixture.player.getSubtitleOffset()) }
-                    press(earlier, repeat = 1) // A held-key repeat must not count as another press.
-                    main { assertEquals(300L, fixture.player.getSubtitleOffset()) }
-                    repeat(4) { press(later) }
+                    sendKeys(earlier, 0, 1, 2)
+                    main { assertEquals(600L, fixture.player.getSubtitleOffset()) }
+                    sendKeys(later, 0, 1, 2, 3, 4, 5, 6)
+                     main { assertEquals(-100L, fixture.player.getSubtitleOffset()) }
+                    sendKeys(earlier, 0, 1, 2, navigated = true)
                     main { assertEquals(-100L, fixture.player.getSubtitleOffset()) }
                     main { fixture.player.setSubtitleOffset(275L) } // Also respect dialog-set offsets.
-                    repeat(3) { press(later) }
+                    sendKeys(later, 0, 1, 2)
                     sourceMemory.set(false)
                     press(remember)
                     assertTrue(AppSettings(context).player.rememberSeriesSource.get())
-                    press(remember, repeat = 1) // Holding the button must not toggle back.
+                    sendKeys(remember, 1, 2) // Holding the button must not toggle back.
                     assertTrue(AppSettings(context).player.rememberSeriesSource.get())
                     press(remember)
                     assertFalse(AppSettings(context).player.rememberSeriesSource.get())

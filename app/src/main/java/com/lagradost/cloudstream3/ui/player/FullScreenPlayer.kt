@@ -1403,10 +1403,14 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
             com.lagradost.cloudstream3.utils.ComposeTextFocus.isTyping
         ) return false
         remoteMappings[event.keyCode]?.let { action ->
-            val heldSeek = isLayout(TV or EMULATOR) &&
-                (action == RemoteButtonMappings.Action.SEEK_FORWARD || action == RemoteButtonMappings.Action.SEEK_BACK)
-            // Only TV seek mappings repeat; subtitle timing and other actions stay single-press.
-            if (!hasNavigated && event.action == KeyEvent.ACTION_DOWN && (event.repeatCount == 0 || heldSeek) &&
+            val repeatable = when (action) {
+                RemoteButtonMappings.Action.SEEK_FORWARD,
+                RemoteButtonMappings.Action.SEEK_BACK -> isLayout(TV or EMULATOR)
+                RemoteButtonMappings.Action.SUBTITLES_EARLIER,
+                RemoteButtonMappings.Action.SUBTITLES_LATER -> true
+                else -> false
+            }
+            if (!hasNavigated && event.action == KeyEvent.ACTION_DOWN && (event.repeatCount == 0 || repeatable) &&
                 (!isLocked || action == RemoteButtonMappings.Action.LOCK)
             ) runRemoteAction(action, event)
             return true
