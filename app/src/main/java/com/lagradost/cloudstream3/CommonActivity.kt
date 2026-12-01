@@ -165,7 +165,7 @@ object CommonActivity {
 
     /** duration is Toast.LENGTH_SHORT if null*/
     @MainThread
-    fun showToast(act: Activity?, message: String?, duration: Int? = null) {
+    fun showToast(act: Activity?, message: String?, duration: Int? = null, atTop: Boolean = false) {
         if (act == null || message == null) {
             Log.w(TAG, "invalid showToast act = $act message = $message")
             return
@@ -185,7 +185,12 @@ object CommonActivity {
             // custom toasts are deprecated and won't appear when cs3 sets minSDK to api30 (A11)
             val toast = Toast(act)
             toast.duration = duration ?: Toast.LENGTH_SHORT
-            toast.setGravity(Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM, 0, 5.toPx)
+            // Timing feedback belongs away from the subtitle area near the bottom.
+            toast.setGravity(
+                Gravity.CENTER_HORIZONTAL or (if (atTop) Gravity.TOP else Gravity.BOTTOM),
+                0,
+                if (atTop) 24.toPx else 5.toPx,
+            )
             @Suppress("DEPRECATION")
             toast.view =
                 binding.root // FIXME Find an alternative using default Toasts since custom toasts are deprecated and won't appear with api30 set as minSDK version.

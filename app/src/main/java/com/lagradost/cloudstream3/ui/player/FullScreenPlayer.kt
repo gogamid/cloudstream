@@ -1356,7 +1356,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
             RemoteButtonMappings.Action.SUBTITLE_SEARCH -> {
                 val ctx = context ?: return
                 if (subsProvidersIsActive) openOnlineSubPicker(ctx, null) {}
-                else android.widget.Toast.makeText(ctx, R.string.remote_unavailable, android.widget.Toast.LENGTH_SHORT).show()
+                else com.lagradost.cloudstream3.CommonActivity.showToast(activity, R.string.remote_unavailable)
             }
             RemoteButtonMappings.Action.SUBTITLE_TIMING -> showSubtitleOffsetDialog()
             RemoteButtonMappings.Action.SUBTITLES_EARLIER,
@@ -1369,7 +1369,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
                     offset < 0 -> context?.getString(R.string.remote_subtitles_later_total, -offset)
                     else -> context?.getString(R.string.subtitle_offset_extra_hint_none_format)
                 }
-                com.lagradost.cloudstream3.CommonActivity.showToast(activity, message)
+                com.lagradost.cloudstream3.CommonActivity.showToast(activity, message, atTop = true)
             }
             RemoteButtonMappings.Action.TOGGLE_SUBTITLES -> toggleSubtitles()
             RemoteButtonMappings.Action.RUSSIAN_SUBTITLES -> selectSubtitleLanguage("ru")

@@ -19,6 +19,7 @@ import androidx.preference.PreferenceManager
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.lagradost.cloudstream3.databinding.ToastBinding
 import com.lagradost.cloudstream3.ui.player.CS3IPlayer
 import com.lagradost.cloudstream3.ui.player.CSPlayerEvent
 import com.lagradost.cloudstream3.ui.player.ErrorEvent
@@ -85,6 +86,11 @@ class ForkSeekBurstTest {
                 ).use { scenario ->
                     lateinit var fragment: FullScreenPlayer
                     scenario.onActivity { activity ->
+                        val feedback = ToastBinding.inflate(activity.layoutInflater)
+                        val background = feedback.root.cardBackgroundColor.defaultColor
+                        assertTrue(Color.alpha(background) in 1..254)
+                        assertEquals(255, Color.alpha(feedback.text.currentTextColor))
+                        assertEquals(1f, feedback.root.alpha, 0f)
                         fragment = FullScreenPlayer()
                         activity.supportFragmentManager.beginTransaction()
                             .replace(android.R.id.content, fragment).commitNow()

@@ -288,8 +288,7 @@ class GeneratorPlayer : FullScreenPlayer() {
         if (subtitle == null) {
             val label = ctx.getString(if (language == "ru")
                 R.string.remote_russian_subtitles else R.string.remote_english_subtitles)
-            android.widget.Toast.makeText(ctx, ctx.getString(R.string.remote_subtitle_missing, label),
-                android.widget.Toast.LENGTH_SHORT).show()
+            showToast(ctx.getString(R.string.remote_subtitle_missing, label))
             return // Do not disable or replace the current subtitles on a miss.
         }
         // Follow the same selection path as the subtitle menu, including language preference.
@@ -299,8 +298,7 @@ class GeneratorPlayer : FullScreenPlayer() {
             player.saveData()
             player.reloadPlayer(ctx) // Preserves playback position and play/pause state.
         }
-        android.widget.Toast.makeText(ctx, ctx.getString(R.string.remote_subtitle_selected, subtitle.name.trim()),
-            android.widget.Toast.LENGTH_SHORT).show()
+        showToast(ctx.getString(R.string.remote_subtitle_selected, subtitle.name.trim()))
     }
 
     override fun toggleSubtitles() {
@@ -316,7 +314,7 @@ class GeneratorPlayer : FullScreenPlayer() {
             ?: getAutoSelectSubtitle(viewModel.state.subtitles, settings = true, downloads = true)
         val target = subtitleToggle.target(current, available, preferred)
         if (current == null && target == null) {
-            android.widget.Toast.makeText(ctx, R.string.remote_no_subtitles, android.widget.Toast.LENGTH_SHORT).show()
+            showToast(R.string.remote_no_subtitles)
             return // No search, preference changes or video reload on a miss.
         }
         player.setActiveSubtitles(viewModel.state.subtitles)
@@ -326,7 +324,7 @@ class GeneratorPlayer : FullScreenPlayer() {
         }
         val message = target?.let { ctx.getString(R.string.remote_subtitle_selected, it.name.trim()) }
             ?: ctx.getString(R.string.remote_subtitles_off)
-        android.widget.Toast.makeText(ctx, message, android.widget.Toast.LENGTH_SHORT).show()
+        showToast(message)
     }
 
     override fun selectNextVideoSource() {
